@@ -4,7 +4,7 @@
  * DB=현행 + SQLD 보강(Oracle/ANSI) + JPA 전이, 아키텍처=헥사고날·DDD(Spring/JPA),
  * Java/Kotlin=동시성·코루틴 / 언어 내부 / Spring 내부.
  * 코테 기준 Java, 스택 JDK 17 / Spring Boot 3.x / JPA(Hibernate) / PostgreSQL.
- * window.ROADMAP: 페이즈 배열 / window.ROADMAP_PLAN: 주차별·7일·활용법.
+ * window.ROADMAP: 페이즈 배열 / window.ROADMAP_PLAN: 주차별·날짜별(daily)·활용법.
  * 진도 키: `${stageId}/t{n}` `${stageId}/h{n}` `${phaseId}/gate{n}` — learn.html과 공유.
  */
 window.ROADMAP = [
@@ -2049,43 +2049,6 @@ window.ROADMAP = [
 
 window.ROADMAP_PLAN = {
  "overview": "실무에서 가장 깊게 쓰는 토대부터, 면접 무기가 되는 순서대로. DB·CS·아키텍처·Java/Kotlin은 한 번에 하나씩 메인 트랙으로 순차 진행하고, 알고리즘과 Java/Kotlin 심화는 첫날부터 매일 병행한다. 코딩테스트는 Java 기준(1초≈10^8 연산).",
- "sevenDay": [
-  {
-   "day": "월",
-   "daily": "🟩 알고리즘 1문제(복잡도 의식·Java) · ☕ Java 컬렉션 1개념",
-   "action": "Docker로 PostgreSQL 16 가동 + DBeaver/psql 접속. CodePrep 로드맵에서 DB 스테이지를 눌러 새 탭 학습 시작."
-  },
-  {
-   "day": "화",
-   "daily": "🟩 1문제 · ☕ HashMap 내부(버킷·해시충돌·리사이즈)",
-   "action": "DB-S1: 관계형 모델·NULL 3-valued logic·타입. users/products 테이블 CREATE."
-  },
-  {
-   "day": "수",
-   "daily": "🟩 1문제(25분 룰·시도 기록) · ☕ ArrayList vs LinkedList",
-   "action": "DB-S1: 제약조건(FK ON DELETE) + SELECT 논리 실행순서. orders/order_items + 샘플 30행 INSERT."
-  },
-  {
-   "day": "목",
-   "daily": "🟩 1문제 · ☕ equals/hashCode 규약",
-   "action": "DB-S1: JOIN 5종 + LEFT JOIN IS NULL. '주문 없는 회원'·'회원별 총액 TOP5' 쿼리."
-  },
-  {
-   "day": "금",
-   "daily": "🟩 1문제 · ☕ 제네릭 타입소거·PECS",
-   "action": "DB-S1: 서브쿼리(EXISTS/NOT IN+NULL 함정) + 윈도우 함수 입문."
-  },
-  {
-   "day": "토",
-   "daily": "🌿 잔디 유지(1문제)",
-   "action": "주말: 연습 쿼리 10개 + psql 메타명령. 학습 페이지 '📋 Claude 퀴즈용 복사'로 DB-S1 복습 퀴즈 받기."
-  },
-  {
-   "day": "일",
-   "daily": "🌿 잔디 유지(이론 1개념)",
-   "action": "주말: DB-S2 준비 — dbdiagram.io ERD. 주간 회고 + CodePrep 통계 확인."
-  }
- ],
  "weekly": [
   {
    "week": "W1",
@@ -2219,3 +2182,70 @@ window.ROADMAP_PLAN = {
   }
  ]
 };
+
+/**
+ * 날짜별 계획 (12/22 ~ 1/4) — 하루에 끝낼 작은 단위.
+ * 코테는 "개념 30분(템플릿 손구현) → 그 개념 문제 1~2개(프로그래머스·Java·AI 없이)".
+ * item: { track: "algo"|"spring"|"cs"|"review", text, stage?(learn.html로 열 스테이지 id), refs?(체크 시 같이 체크할 로드맵 토픽 키) }
+ * 진도 키: `plan/${date}/${i}` — ip-store(roadmapDone)에 저장돼 백업에 포함.
+ */
+window.ROADMAP_PLAN.dailyTitle = "📅 날짜별 계획 (12/22 ~ 1/4)";
+window.ROADMAP_PLAN.daily = [
+ { date: "2026-12-22", items: [
+  { track: "algo", text: "개념: 복잡도(빅오·입력 크기로 허용 복잡도 역산) · 해시 테이블", stage: "algo-s1", refs: ["algo-s1/t0", "algo-s1/t1", "algo-s1/t4"] },
+  { track: "algo", text: "문제: 폰켓몬, 완주하지 못한 선수" },
+  { track: "spring", text: "IoC/DI — 생성자 주입을 쓰는 까닭", stage: "java-s5", refs: ["java-s5/t2"] },
+  { track: "cs", text: "자료구조: 배열 vs 연결리스트 (ArrayList vs LinkedList)", stage: "algo-s1", refs: ["algo-s1/t2", "java-s1/t0"] } ] },
+ { date: "2026-12-23", items: [
+  { track: "algo", text: "개념: 해시 활용 패턴", stage: "algo-s2", refs: ["algo-s2/t1"] },
+  { track: "algo", text: "문제: 전화번호 목록, 의상" },
+  { track: "spring", text: "빈 생명주기 · 스코프", stage: "java-s5", refs: ["java-s5/t4"] },
+  { track: "cs", text: "DB: B-Tree / B+Tree 인덱스", stage: "db-s3", refs: ["db-s3/t1"] } ] },
+ { date: "2026-12-24", items: [
+  { track: "algo", text: "개념: 정렬 + Comparator 다중 기준", stage: "algo-s2", refs: ["algo-s2/t0"] },
+  { track: "algo", text: "문제: K번째수, 가장 큰 수" },
+  { track: "spring", text: "AOP 프록시 · JDK 동적 프록시 vs CGLIB", stage: "java-s5", refs: ["java-s5/t6", "java-s5/t7"] },
+  { track: "cs", text: "네트워크: OSI 7계층", stage: "cs-net1", refs: ["cs-net1/t0"] } ] },
+ { date: "2026-12-25", note: "🎄 코테만", items: [
+  { track: "algo", text: "개념: 스택 — 짝/괄호/되돌리기", stage: "algo-s2", refs: ["algo-s2/t2"] },
+  { track: "algo", text: "문제: 같은 숫자는 싫어, 올바른 괄호" } ] },
+ { date: "2026-12-26", items: [
+  { track: "algo", text: "개념: 큐", stage: "algo-s2", refs: ["algo-s2/t4"] },
+  { track: "algo", text: "문제: 기능개발, 프로세스" },
+  { track: "review", text: "주간 복습: 이번 주 스프링·CS를 'Claude 퀴즈용 복사'로 풀고 틀린 것만 다시" } ] },
+ { date: "2026-12-27", note: "쉼 — 밀린 것만", items: [] },
+ { date: "2026-12-28", items: [
+  { track: "algo", text: "개념: 단조 스택(Monotonic Stack)", stage: "algo-s2", refs: ["algo-s2/t3"] },
+  { track: "algo", text: "문제: 주식가격" },
+  { track: "spring", text: "@Transactional은 AOP 프록시 · 내부 호출(self-invocation)", stage: "java-s5", refs: ["java-s5/t9", "java-s5/t8"] },
+  { track: "cs", text: "자료구조: HashMap 버킷 · 해시 충돌", stage: "java-s1", refs: ["java-s1/t1"] } ] },
+ { date: "2026-12-29", items: [
+  { track: "algo", text: "개념: 힙(PriorityQueue)", stage: "algo-s3", refs: ["algo-s3/t0"] },
+  { track: "algo", text: "문제: 더 맵게, 디스크 컨트롤러" },
+  { track: "spring", text: "트랜잭션 전파 · 격리", stage: "java-s5", refs: ["java-s5/t10"] },
+  { track: "cs", text: "DB: 복합 인덱스 왼쪽 컬럼 규칙 · 인덱스가 안 타는 경우", stage: "db-s3", refs: ["db-s3/t3", "db-s3/t6"] } ] },
+ { date: "2026-12-30", items: [
+  { track: "algo", text: "개념: 완전탐색", stage: "algo-s3", refs: ["algo-s3/t1"] },
+  { track: "algo", text: "문제: 모의고사, 카펫" },
+  { track: "spring", text: "롤백 규칙 (checked 예외)", stage: "java-s5", refs: ["java-s5/t11"] },
+  { track: "cs", text: "네트워크: TCP 3·4 way handshake", stage: "cs-net1", refs: ["cs-net1/t1"] } ] },
+ { date: "2026-12-31", items: [
+  { track: "algo", text: "개념: 백트래킹", stage: "algo-s3", refs: ["algo-s3/t2"] },
+  { track: "algo", text: "문제: 소수 찾기, 피로도" },
+  { track: "spring", text: "영속성 컨텍스트(1차 캐시·쓰기 지연·dirty checking) · flush", stage: "java-s5", refs: ["java-s5/t12", "java-s5/t13"] },
+  { track: "cs", text: "DB: ACID · 격리수준 4단계", stage: "db-s4", refs: ["db-s4/t0", "db-s4/t2"] } ] },
+ { date: "2027-01-01", note: "🎍 코테만", items: [
+  { track: "algo", text: "개념: 이분탐색 lower/upper bound 손구현", stage: "algo-s3", refs: ["algo-s3/t3"] },
+  { track: "algo", text: "문제: 입국심사" } ] },
+ { date: "2027-01-02", items: [
+  { track: "algo", text: "개념: DFS(재귀/스택)", stage: "algo-s4", refs: ["algo-s4/t1"] },
+  { track: "algo", text: "문제: 타겟 넘버, 네트워크" },
+  { track: "spring", text: "Spring MVC 요청 흐름(DispatcherServlet) · REST 상태 코드" },
+  { track: "review", text: "주간 복습: 이번 주 스프링·CS를 'Claude 퀴즈용 복사'로 풀고 틀린 것만 다시" } ] },
+ { date: "2027-01-03", note: "쉼 — 밀린 것만", items: [] },
+ { date: "2027-01-04", items: [
+  { track: "algo", text: "개념: BFS · 최단거리", stage: "algo-s4", refs: ["algo-s4/t2"] },
+  { track: "algo", text: "문제: 게임 맵 최단거리" },
+  { track: "spring", text: "지연 로딩 · N+1 · fetch join", stage: "java-s5", refs: ["java-s5/t14"] },
+  { track: "cs", text: "네트워크: HTTP vs HTTPS", stage: "cs-net2", refs: ["cs-net2/t1"] } ] }
+];

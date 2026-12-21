@@ -177,6 +177,138 @@
     return nav;
   }
 
+
+  // ----- 날짜별 계획 패널 (ROADMAP_PLAN.daily) -----
+  const TRACK = {
+    algo: { label: "코테", cls: "algo" },
+    spring: { label: "스프링", cls: "spring" },
+    cs: { label: "CS", cls: "cs" },
+    review: { label: "복습", cls: "review" },
+  };
+  const DOW = ["일", "월", "화", "수", "목", "금", "토"];
+  const planKey = (date, i) => `plan/${date}/${i}`;
+  function todayStr() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+  function dateLabel(date) {
+    const [y, m, d] = date.split("-").map(Number);
+    return `${m}/${d} ${DOW[new Date(y, m - 1, d).getDay()]}`;
+  }
+  function stagePhase(stageId) {
+    for (const ph of window.ROADMAP || []) if ((ph.stages || []).some((s) => s.id === stageId)) return ph.id;
+    return null;
+  }
+  function openLearn(href) {
+    const w = window.open(href, "codeprep-learn", "popup=yes,width=1040,height=940,left=140,top=60");
+    if (w) {
+      try { w.opener = null; } catch (_) {}
+      w.focus();
+    } else window.open(href, "_blank");
+  }
+
+  function buildDailyItem(day, it, i, isPast) {
+    const key = planKey(day.date, i);
+    const row = el("label", "rm-item dp-item" + (store.isDone(key) ? " done" : ""));
+    const cb = el("input");
+    cb.type = "checkbox";
+    cb.checked = store.isDone(key);
+    const t = TRACK[it.track] || { label: it.track, cls: "" };
+    const tag = el("span", "dp-tag dp-" + t.cls, t.label);
+    const body = el("div", "rm-item-body");
+    const txt = el("span", "rm-item-t", it.text);
+    body.append(tag, txt);
+    const late = el("span", "dp-late", "밀림");
+    late.hidden = !(isPast && !cb.checked);
+    body.appendChild(late);
+    if (it.stage) {
+      const ph = stagePhase(it.stage);
+      if (ph) {
+        const a = el("a", "dp-open", "학습 창 ↗");
+        a.href = `learn.html?phase=${encodeURIComponent(ph)}&stage=${encodeURIComponent(it.stage)}`;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+          e.preventDefault();
+          openLearn(a.href);
+        });
+        body.appendChild(a);
+      }
+    }
+    cb.addEventListener("change", () => {
+      store.setDone(key, cb.checked);
+      // 개념 줄을 끝내면 로드맵의 같은 토픽도 체크(해제는 로드맵에서 직접)
+      if (cb.checked) (it.refs || []).forEach((r) => store.setDone(r, true));
+      row.classList.toggle("done", cb.checked);
+      late.hidden = !(isPast && !cb.checked);
+      refresh();
+    });
+    row.append(cb, body);
+    return row;
+  }
+
+  function buildDaily() {
+    const plan = window.ROADMAP_PLAN;
+    const days = plan && plan.daily;
+    if (!days || !days.length) return null;
+    const today = todayStr();
+    // 오늘이 범위 밖이면: 시작 전 → 첫날, 끝난 뒤 → 마지막 날을 펼친다
+    let focus = days.find((d) => d.date === today);
+    if (!focus) focus = today < days[0].date ? days[0] : days[days.length - 1];
+
+    const box = el("section", "rm-plan dp");
+    const head = el("div", "dp-head");
+    head.appendChild(el("span", "dp-title", plan.dailyTitle || "📅 날짜별 계획"));
+    const cnt = el("span", "rm-phase-count");
+    head.appendChild(cnt);
+    box.appendChild(head);
+
+    const allKeys = [];
+    let lateTotal = 0;
+    const lateEl = el("div", "dp-late-sum");
+
+    const list = el("div", "dp-days");
+    days.forEach((day) => {
+      const isPast = day.date < today;
+      const isToday = day.date === today;
+      const det = el("details", "dp-day" + (isToday ? " today" : "") + (isPast ? " past" : ""));
+      if (day === focus) det.open = true;
+      const sum = el("summary", "dp-sum");
+      sum.appendChild(el("span", "dp-date", dateLabel(day.date) + (isToday ? " · 오늘" : "")));
+      if (day.note) sum.appendChild(el("span", "dp-note", day.note));
+      const dcnt = el("span", "dp-dcnt");
+      sum.appendChild(dcnt);
+      det.appendChild(sum);
+      const keys = day.items.map((_, i) => planKey(day.date, i));
+      allKeys.push(...keys);
+      day.items.forEach((it, i) => det.appendChild(buildDailyItem(day, it, i, isPast)));
+      counters.push(() => {
+        if (!keys.length) { dcnt.textContent = ""; return; }
+        const done = countDone(keys);
+        dcnt.textContent = `${done}/${keys.length}`;
+        det.classList.toggle("complete", done === keys.length);
+      });
+      list.appendChild(det);
+    });
+    box.appendChild(lateEl);
+    box.appendChild(list);
+
+    counters.push(() => {
+      const done = countDone(allKeys);
+      cnt.textContent = `${done}/${allKeys.length}`;
+      lateTotal = 0;
+      days.forEach((day) => {
+        if (day.date < today) day.items.forEach((_, i) => { if (!store.isDone(planKey(day.date, i))) lateTotal++; });
+      });
+      lateEl.textContent = lateTotal ? `⏰ 밀린 항목 ${lateTotal}개 — 지난 날짜를 펼쳐서 끝내세요(일요일이 보충일).` : "";
+      lateEl.hidden = !lateTotal;
+    });
+    return box;
+  }
+
   // ----- 전체 계획 패널 -----
   function buildPlan() {
     const plan = window.ROADMAP_PLAN;
@@ -185,26 +317,12 @@
     const head = el("button", "rm-plan-head");
     head.type = "button";
     const chev = el("span", "rm-chevron", "▸");
-    head.append(chev, el("span", null, "🗺 전체 학습 계획 (주차별 · 7일 시작 · CodePrep 활용)"));
+    head.append(chev, el("span", null, "🗺 전체 학습 계획 (주차별 · CodePrep 활용)"));
     box.appendChild(head);
     const body = el("div", "rm-plan-body");
     body.hidden = true;
     if (plan.overview) body.appendChild(el("p", "rm-line", plan.overview));
 
-    if (plan.sevenDay && plan.sevenDay.length) {
-      body.appendChild(el("div", "rm-sub-title", "이번 주 7일 시작 플랜"));
-      const t = el("table", "rm-plan-tbl");
-      plan.sevenDay.forEach((d) => {
-        const tr = el("tr");
-        tr.appendChild(el("td", "rm-plan-k", d.day));
-        const td = el("td");
-        td.appendChild(el("div", "rm-plan-action", d.action));
-        if (d.daily) td.appendChild(el("div", "rm-plan-daily", d.daily));
-        tr.appendChild(td);
-        t.appendChild(tr);
-      });
-      body.appendChild(t);
-    }
     if (plan.weekly && plan.weekly.length) {
       body.appendChild(el("div", "rm-sub-title", "주차별 플랜 (상시: 🟩 알고리즘 1문제/일 · ☕ Java/Kotlin 심화 1개념/일)"));
       const t = el("table", "rm-plan-tbl");
@@ -269,6 +387,9 @@
       pct.textContent = `${total ? Math.round((done / total) * 100) : 0}% (${done}/${total})`;
       fill.style.width = (total ? (done / total) * 100 : 0) + "%";
     });
+
+    const daily = buildDaily();
+    if (daily) root.insertBefore(daily, overall);
 
     const plan = buildPlan();
     if (plan) root.appendChild(plan);
